@@ -58,7 +58,7 @@ When updating `@local/starter:<OldVersion>` to `<NewVersion>` inside `Typst_Star
    - `CHANGELOG.md`: Prepend `## [<NewVersion>] - YYYY-MM-DD`
 
 2. **Run Deterministic Verification**:
-   - Run `Typst_Template\export-to-starter.ps1 -Version "<NewVersion>" -VerifyOnly -RebuildInstaller` (if `Typst_Template` is available), or run `scripts/install-package.ps1`, `installer/build.ps1`, `go test ./...` inside `installer/`, and compile all `examples/*/main.typ`, `project-template/main.typ`, and `learning/*.typ`.
+   - Run `..\Typst_Template\export-to-starter.ps1 -Version "<NewVersion>" -VerifyOnly -RebuildInstaller` (if `Typst_Template` is available), or run `scripts/install-package.ps1`, `installer/build.ps1`, `go test ./...` inside `installer/`, and compile all `examples/*/main.typ`, `project-template/main.typ`, and `learning/*.typ`.
 
 ---
 
@@ -104,9 +104,9 @@ Additionally run a quick smoke compilation check on any newly added public APIs 
    git push origin "v<StarterVersion>"
    ```
 2. **Create GitHub Release & Upload 4 `dist/` Binaries**:
+   Write the script below to a temporary file (e.g., `$env:TEMP\release_starter.ps1`, keeping `$body` inside a literal here-string `@' ... '@` so quotes and backticks never break shell escaping), run it with `pwsh -NoProfile -ExecutionPolicy Bypass -File`, and delete the temporary file afterwards:
    ```powershell
-   pwsh -Command '
-   # Retrieve GitHub token from Git credential helper
+   $ErrorActionPreference = "Stop"
    $psi = New-Object System.Diagnostics.ProcessStartInfo
    $psi.FileName = "git"
    $psi.Arguments = "credential fill"
@@ -129,10 +129,13 @@ Additionally run a quick smoke compilation check on any newly added public APIs 
    if (-not $token) { throw "GitHub credentials not found." }
 
    $tag = "v<StarterVersion>"
+   $body = @'
+   <ReleaseBodyText>
+   '@
    $releaseData = @{
        tag_name = $tag
        name = "Typst Starter $tag"
-       body = @"<ReleaseBodyText>"@
+       body = $body
        draft = $false
        prerelease = $false
    } | ConvertTo-Json
@@ -154,9 +157,9 @@ Additionally run a quick smoke compilation check on any newly added public APIs 
        Write-Host "Uploaded $($asset.Name)" -ForegroundColor Green
    }
    Write-Host "Release created: $($resp.html_url)" -ForegroundColor Cyan
-   '
    ```
 3. **Record Sync Bookmark Tag in `Typst_Template` (Private)**:
+   Normally no commit is needed on `Typst_Template`—simply tag and push the sync bookmark (commit & push `Typst_Template` first *only* if its scripts or skill files were actually modified):
    ```powershell
    git -C ..\Typst_Template tag -a "starter-sync-<StarterVersion>" -m "Synced curated changes to Typst_Starter v<StarterVersion>"
    git -C ..\Typst_Template push origin "starter-sync-<StarterVersion>"
