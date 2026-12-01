@@ -20,13 +20,13 @@ Starter Package の利用例です。
 
 ## 利用方法
 
-### コンパイル
+### コンパイル（プレビュー・PDF 出力）
 
 各 Example は独立してコンパイルできます。
 
-VSCode で `main.typ` を開くと自動的にプレビューされます。
+VS Code で `main.typ` を開き、右上の **プレビューアイコン** または **`Ctrl + K` → `V`**（macOS は **`Cmd + K` → `V`**）でプレビューできます。PDF として保存したい場合は `Ctrl + Shift + P`（macOS は `Cmd + Shift + P`）→ `Typst: Export PDF` を実行します（通常はコマンド操作は不要です）。
 
-コマンドラインでコンパイルする場合：
+コマンドラインでコンパイルする場合（Typst CLI を導入している方向け）：
 
 ```powershell
 typst compile examples/01_First_Report/main.typ
@@ -48,10 +48,10 @@ Examples に順番はありますが、**利用順は自由** です。
 
 ## Package について
 
-すべての Examples は Starter Package（`@local/starter:2.4.0`）を利用しています。
+すべての Examples は Starter Package（`@local/starter:2.5.0`）を利用しています。
 
 ```typ
-#import "@local/starter:2.4.0": *
+#import "@local/starter:2.5.0": *
 ```
 
 Package がインストールされていない場合はコンパイルできません。

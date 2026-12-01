@@ -5,7 +5,10 @@ description: Automates version bumping, template export, and GitHub release work
 
 # Typst Release Workflow Skill
 
-This skill automates version upgrades, template exports, and GitHub Releases across `Typst_Template` (private/core) and `Typst_Starter` (public/distribution).
+This skill defines version upgrades, **Agent-curated synchronization**, deterministic `.ps1` safety gates, and GitHub Releases across `Typst_Template` (private/core) and `Typst_Starter` (public/distribution).
+
+> [!IMPORTANT]
+> **One-Way Security Boundary**: Never store private repository paths, personal identifiers (PII), or blocked-pattern lists inside `Typst_Starter`. All PII patterns and private sync bookmarks live exclusively in `Typst_Template`.
 
 ---
 
@@ -13,110 +16,86 @@ This skill automates version upgrades, template exports, and GitHub Releases acr
 
 | Scenario | User Trigger Examples | Actions Taken |
 | :--- | :--- | :--- |
-| **A. Template Bump Only** | "Templateを0.3.0にアップデートして"<br>"Bump Typst_Template version to 0.3.0" | Updates package references in `Typst_Template`, updates local package junction, tests examples, and commits. |
-| **B. Starter Release (Template-Linked)** | "Templateの変更を反映してStarterを2.3.0にリリースして"<br>"Starterを2.3.0にバージョンアップしてリリース" | Runs `export-to-starter.ps1`, updates Starter files, compiles installers, tags, creates GitHub Release, and uploads binary assets. |
-| **C. Full Release (Both)** | "Templateを0.3.0にして、Starterも2.3.0にリリースして"<br>"Update Template to 0.3.0 and release Starter 2.3.0" | Executes Scenario A, then runs Scenario B sequentially. |
+| **A. Starter Version Bump (Local Only)** | "Starterを2.5.0にバージョンアップして" | Updates package references, scripts, installers, examples, and docs in `Typst_Starter`. |
+| **B. Starter Release (Agent-Curated Sync + `.ps1` Gate)** | "Templateの変更を選別してStarterを2.5.0にリリースして"<br>"Sync selected Template changes to Starter 2.5.0" | Performs 4-step hybrid sync: (1) Agent diff analysis & curation proposal → (2) Selective porting & doc/example sync → (3) `export-to-starter.ps1 -VerifyOnly -RebuildInstaller` deterministic gate → (4) Release & `starter-sync-*` bookmark tag in `Typst_Template`. |
+| **C. Full Release (Both)** | "Templateを更新してStarterもリリースして" | Updates `Typst_Template` first (see `Typst_Template` skill), then executes Scenario B sequentially. |
 
 ---
 
-## 2. Detailed Procedures
+## 2. Starter Curation Policy（採否基準）
+
+`Typst_Starter` targets beginners who want a lightweight, readable, and stable starter kit. When syncing changes from `Typst_Template`, the Agent **must** evaluate each commit/feature against these criteria before porting:
+
+- **原則採用（Port by Default）**:
+  - バグ修正（例: `#eqtag` のグローバル式カウンタ保護、参照ロケーション修正）
+  - 直感的で単機能なマクロ・テンプレート部品（例: `#tbox`, `#pm`, `#mp`, `#thesis-acknowledgments`）
+  - 無害で自然な組版改善（例: コード図の `図` / `Fig.` 統一、段落インデント修正）
+  - 外部パッケージのカプセル化・内部リファクタリング（**`lib.typ` での公開シンボル再エクスポート維持が必須**）
+- **原則見送り（Defer / Require Explicit User Approval）**:
+  - 新規 `@preview/*` 依存を増やす機能（例: `@preview/equate` 導入など）
+  - Typst 本体や外部パッケージの内部仕様（`state` キー名・AST 構造・計測ハック等）に強く依存する実装
+  - 標準 Typst 記法と異なる独自構文（例: 数式ブロック内 `#<eq:...>` や `#eqnum` / `#notag`）
+  - 個人ゼミ・教科書番号再現に特化した高度機能（例: 多形態 `#eqtag`、連番グルーピング等）
+
+---
+
+## 3. Detailed Procedures
 
 ### Scenario A: Bump Typst Starter Version
 
-When updating the local package `@local/starter:<OldVersion>` to `<NewVersion>`:
+When updating `@local/starter:<OldVersion>` to `<NewVersion>` inside `Typst_Starter`:
 
 1. **Locate and Update Version References in `Typst_Starter`**:
    - `package/starter/<NewVersion>/typst.toml`: Update `version = "<NewVersion>"`
-   - `package/starter/<NewVersion>/lib.typ`: Update header comment `// Package Entrypoint for @local/starter:<NewVersion>`
-   - `scripts/install-package.ps1`: Update `$PackageVersion = "<NewVersion>"`
-   - `installer/main.go`: Update `Version = "<NewVersion>"`
-   - `README.md`: Replace all `@local/starter:<OldVersion>` with `@local/starter:<NewVersion>`
-   - `project-template/.vscode/typst.code-snippets`: Update import statements and descriptions to `<NewVersion>`
-   - `.github/workflows/ci.yml`: Update test paths to `<NewVersion>`
-   - `examples/*/main.typ`: Update `#import "@local/starter:<NewVersion>": *`
+   - `package/starter/<NewVersion>/lib.typ`: Update header comment `@local/starter:<NewVersion>`
+   - `scripts/install-package.ps1`: Update banner, `$PackageSource`, and `$TypstDataDir` to `<NewVersion>`
+   - `installer/main.go`: Update `Version = "<NewVersion>"` and `PackageVersion = "<NewVersion>"`
+   - `installer/build.ps1`: Update `$PackageSource` to `package\starter\<NewVersion>`
+   - `.github/workflows/ci.yml`: Add `<NewVersion>` directory setup and copy step
+   - `project-template/main.typ` & `examples/*/main.typ`: Update `#import "@local/starter:<NewVersion>": *`
+   - `project-template/.vscode/typst.code-snippets`: Update import statements and descriptions to `<NewVersion>` (verify zero PII)
+   - `README.md`, `project-template/README.md`, `examples/README.md`, `package/README.md`, `scripts/README.md`: Update version text and any newly added/removed API or snippet tables
+   - `CHANGELOG.md`: Prepend `## [<NewVersion>] - YYYY-MM-DD`
 
-2. **Re-register Local Package**:
-   ```powershell
-   pwsh .\install-local.ps1
-   ```
-
-3. **Verify Examples**:
-   ```powershell
-   pwsh -Command '
-   Get-ChildItem -Path examples -Filter "*.typ" | ForEach-Object {
-       typst compile $_.FullName "$($_.DirectoryName)/test_temp.pdf"
-       if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $($_.FullName)" }
-       Remove-Item "$($_.DirectoryName)/test_temp.pdf" -ErrorAction SilentlyContinue
-   }
-   Write-Host "All template examples compiled successfully!" -ForegroundColor Green
-   '
-   ```
-
-4. **Git Commit & Push**:
-   ```powershell
-   git add .
-   git commit -m "chore: bump template package version to <NewVersion>"
-   git push origin main
-   ```
+2. **Run Deterministic Verification**:
+   - Run `Typst_Template\export-to-starter.ps1 -Version "<NewVersion>" -VerifyOnly -RebuildInstaller` (if `Typst_Template` is available), or run `scripts/install-package.ps1`, `installer/build.ps1`, `go test ./...` inside `installer/`, and compile all `examples/*/main.typ`, `project-template/main.typ`, and `learning/*.typ`.
 
 ---
 
-### Scenario B: Export & Release Typst_Starter
+### Scenario B: Agent-Curated Sync & Release (`Typst_Template` → `Typst_Starter`)
 
-When releasing `Typst_Starter` version `<StarterVersion>` (e.g., `2.3.0`):
+When synchronizing selected improvements from `Typst_Template` into `Typst_Starter` version `<StarterVersion>` (e.g., `2.5.0`):
 
-1. **Analyze Recent Commits & Generate Release Notes**:
-   - Run `git log` since the previous release in `Typst_Template` (and `Typst_Starter`).
-   - Extract key features, fixes, and refactorings.
-   - Compose release notes in standard markdown with sections:
-     - `## What's Changed in v<StarterVersion>`
-     - `### 🚀 主な新機能・改善点`
-     - `### 📦 パッケージの利用方法`
-     - `### 📥 インストーラーによるセットアップ`
+#### Step 1: 差分解析と採否提案（Agent）
+1. Inspect recent commits in `Typst_Template` since the latest `starter-sync-*` tag (`git -C ..\Typst_Template log <last-sync-tag>..HEAD --oneline`, or compare against the latest `package/starter/<OldVersion>/`).
+2. Classify each feature/fix against **Section 2 (Starter Curation Policy)** into:
+   - **採用**（初心者向けに有益・安全）
+   - **簡略化**（例: バグ修正やシンプルな部分だけ移植）
+   - **見送り**（複雑・高依存・上級者特化）
+3. Present the classification table to the user and **wait for user approval** before modifying files.
 
-2. **Update `export-to-starter.ps1` Default Version**:
-   - Update `[string]$Version = "<StarterVersion>"` in `export-to-starter.ps1`.
-   - Update synopsis comment to reflect `<StarterVersion>`.
+#### Step 2: 選別移植 & 連動更新（Agent）
+Once approved, apply changes carefully to `Typst_Starter` (keep previous `package/starter/<OldVersion>/` intact for backward compatibility):
+1. Create `package/starter/<StarterVersion>/` and port only the approved features into `typst.toml`, `fonts.typ`, `common.typ`, `utils.typ`, `report.typ`, `thesis.typ`, `slide.typ`, and `lib.typ`.
+   - **Verify `lib.typ` explicit exports**: Whenever functions move between `common.typ` and `utils.typ` (e.g., Tier 1 wrappers `num`, `qty`, `unit`, `ce`, `showybox`), ensure `lib.typ` explicitly re-exports all public symbols so existing documents never break.
+2. Update `project-template/.vscode/typst.code-snippets` with approved snippets only (sanitized with zero PII and zero private package references).
+3. Update all version references, `README.md`, `project-template/README.md`, `examples/README.md`, `package/README.md`, `scripts/README.md`, `examples/*/main.typ`, `project-template/main.typ`, `scripts/install-package.ps1`, `installer/main.go`, `installer/build.ps1`, `.github/workflows/ci.yml`, and `CHANGELOG.md` (documenting both included changes and intentionally deferred complex features).
 
-3. **Run Export Script**:
-   ```powershell
-   pwsh .\export-to-starter.ps1 -Version "<StarterVersion>"
-   ```
-   *(This bootstraps `package/starter/<StarterVersion>`, exports allowlisted files, and registers `@local/starter:<StarterVersion>`)*
+#### Step 3: `.ps1` 決定論的安全ゲート（Deterministic Gate）
+Run `Typst_Template`'s verification gate without overwriting Agent-curated files:
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File "..\Typst_Template\export-to-starter.ps1" -Version "<StarterVersion>" -VerifyOnly -RebuildInstaller
+```
+This script deterministically verifies:
+1. Full-repo PII & private package identifier scan across `Typst_Starter` (hard gate: aborts on any match).
+2. Local package registration (`@local/starter:<StarterVersion>`).
+3. `typst compile` across all `examples/*/main.typ`, `project-template/main.typ`, and `learning/*.typ`.
+4. Cross-platform Go installer rebuild in `dist/` (4 binaries) and `go test ./...` inside `installer/`.
 
-4. **Update Typst_Starter Files to `<StarterVersion>`**:
-   - `examples/*/main.typ` & `project-template/main.typ`: `#import "@local/starter:<StarterVersion>": *`
-   - `installer/main.go`: Update `const Version = "<StarterVersion>"`
-   - `installer/build.ps1`: Update `$PackageSource = Join-Path $RepoRoot "package\starter\<StarterVersion>"`
-   - `scripts/install-package.ps1`: Update banner, `$PackageSource`, and `$TypstDataDir` to `<StarterVersion>`
-   - `.github/workflows/ci.yml`: Add/update `<StarterVersion>` directory setup
-   - `README.md`, `examples/README.md`, `package/README.md`, `scripts/README.md`: Update version text
-   - `CHANGELOG.md`: Prepend `## [<StarterVersion>] - YYYY-MM-DD` release notes
-   - `project-template/.vscode/typst.code-snippets`: Ensure snippet imports match `@local/starter:<StarterVersion>` (confirm no personal data/PII)
+Additionally run a quick smoke compilation check on any newly added public APIs (and verify zero leftover references to `<OldVersion>`).
 
-5. **Rebuild Cross-Platform Go Installers**:
-   ```powershell
-   pwsh .\installer\build.ps1
-   ```
-   *Verifies generation of 4 binaries in `dist/`: Windows amd64, Linux amd64, macOS amd64, macOS arm64.*
-
-6. **Verify Examples & Check PII**:
-   - Compile all `Typst_Starter` examples:
-     ```powershell
-     pwsh -Command '
-     $ex = Get-ChildItem -Path .\examples -Filter "main.typ" -Recurse
-     $ex += Get-ChildItem -Path .\project-template -Filter "main.typ"
-     foreach ($f in $ex) {
-         typst compile $f.FullName "$($f.DirectoryName)/temp_check.pdf"
-         if ($LASTEXITCODE -ne 0) { throw "Failed: $($f.FullName)" }
-         Remove-Item "$($f.DirectoryName)/temp_check.pdf" -ErrorAction SilentlyContinue
-     }
-     Write-Host "All Typst_Starter examples verified!" -ForegroundColor Green
-     '
-     ```
-   - Run PII scan on changed files. Never commit student IDs, real names, or supervisor names to `Typst_Starter`.
-
-7. **Git Commit, Tag & Push**:
+#### Step 4: リリース & 同期ブックマーク
+1. **Git Commit, Tag & Push (`Typst_Starter`)**:
    ```powershell
    git add .
    git commit -m "v<StarterVersion>: Release v<StarterVersion> with <summary of changes>"
@@ -124,9 +103,7 @@ When releasing `Typst_Starter` version `<StarterVersion>` (e.g., `2.3.0`):
    git push origin main
    git push origin "v<StarterVersion>"
    ```
-
-8. **Automate GitHub Release & Asset Uploads**:
-   Execute the following automated PowerShell block to create the GitHub Release and upload all 4 dist binaries:
+2. **Create GitHub Release & Upload 4 `dist/` Binaries**:
    ```powershell
    pwsh -Command '
    # Retrieve GitHub token from Git credential helper
@@ -179,10 +156,8 @@ When releasing `Typst_Starter` version `<StarterVersion>` (e.g., `2.3.0`):
    Write-Host "Release created: $($resp.html_url)" -ForegroundColor Cyan
    '
    ```
-
-9. **Commit Template Changes (if any)**:
+3. **Record Sync Bookmark Tag in `Typst_Template` (Private)**:
    ```powershell
-   git add export-to-starter.ps1
-   git commit -m "chore: bump default export version to <StarterVersion> in export-to-starter.ps1"
-   git push origin main
+   git -C ..\Typst_Template tag -a "starter-sync-<StarterVersion>" -m "Synced curated changes to Typst_Starter v<StarterVersion>"
+   git -C ..\Typst_Template push origin "starter-sync-<StarterVersion>"
    ```

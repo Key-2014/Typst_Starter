@@ -2,6 +2,9 @@
 
 Starter の内部実装を理解するための学習教材です。
 
+> 💡 **レポートを書くだけなら読む必要はありません。**
+> まずは [README.md](../README.md) と [examples/README.md](../examples/README.md) を使ってレポートを書き始め、将来「テンプレートの見た目を自分でカスタマイズしたい」と感じたときに参照してください。
+
 ---
 
 ## Learning の目的
@@ -49,11 +52,13 @@ Learning では **Package を使いません**。
 
 各ファイルは独立してコンパイルできます。
 
+VS Code でファイルを開き、右上の **プレビューアイコン** または **`Ctrl + K` → `V`**（macOS は **`Cmd + K` → `V`**）でプレビューできます（通常はコマンド操作は不要です）。
+
+コマンドラインでコンパイルする場合（Typst CLI を導入している方向け）：
+
 ```powershell
 typst compile learning/01_minimal.typ
 ```
-
-VSCode で開くと自動的にプレビューされます。
 
 ---
 

@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	Version        = "2.4.1"
-	PackageVersion = "2.4.0"
+	Version        = "2.5.0"
+	PackageVersion = "2.5.0"
 	RepoOwner      = "Key-2014"
 	RepoName       = "Typst_Starter"
 )

@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.5.0] - 2026-12-01
+
+### Added
+
+- **Starter Package v2.5.0 (`package/starter/2.5.0/`) — 初心者向けに厳選した機能追加**
+  - **学位論文の謝辞コンポーネント (`thesis.typ`, `common.typ`)**: 章番号なしで目次・ランニングヘッダーに自動連動する `#thesis-acknowledgments()`（英式綴り別名 `#thesis-acknowledgements`）と `typ-acknowledgments` / `typ-ack` スニペットを追加
+  - **タイトル付き強調ボックス (`utils.typ`)**: `showybox` の複雑なオプションを隠蔽したシンプルな `#tbox(title: "...")[...]` マクロと `typ-tbox` スニペットを追加
+  - **複合記号ヘルパー (`utils.typ`)**: `#pm`（±）および `#mp`（∓）を追加
+- **初心者向けドキュメントの全面改訂 (`README.md`, `project-template/README.md`, `examples/README.md`, `learning/README.md`)**
+  - `README.md` 冒頭に「最短スタートガイド（全体マップ）」を追加し、必須 4 ステップと任意設定（Typst CLI・原ノ味フォント・GitHub）を明確に分離
+  - PowerShell / ターミナルの開き方、インストール後の開き直し案内、原ノ味フォントの `.otf` 個別ダウンロード手順、スニペット一覧、PDF 書き出し手順（`Typst: Export PDF`）、トラブルシューティングを追加
+  - インストーラーが生成する作業フォルダ内ガイド（`project-template/README.md`）を `2.5.0` 前提の初心者向け手順へ刷新し、親ディレクトリ相対リンク切れを解消
+
+### Changed
+
+- **コードブロック図の `図` / `Fig.` 統一 (`report.typ`, `thesis.typ`, `slide.typ`)**: `#figure(```...```)` を `kind: image` に統一し、通常の図と連番・下キャプション・図目次登録を共有（`typ-png` / `typ-code` は `<fig:...>`、`typ-table` は `<tab:...>` に統一）
+- **外部パッケージの内部カプセル化 (`common.typ`, `utils.typ`, `lib.typ`)**: `unify` / `whalogen` / `showybox` を `utils.typ` のプライベートインポート＋薄いラッパー（`#num`, `#qty`, `#unit`, `#ce`, `#showybox`）へ集約し、`lib.typ` からの公開 API 互換性を維持
+- **意図的な非導入（設計判断）**: 高度な数式モード拡張（`@preview/equate` 依存や数式内独自マーカー等）は初心者向けテンプレートのシンプルさと保守性を優先して見送り、従来の直感的な数式記法を維持
+- すべての Examples (`examples/`), 初期テンプレート (`project-template/`), インストーラー (`installer/`), スクリプト (`scripts/`), CI (`.github/workflows/ci.yml`) を `2.5.0` に更新
+
+### Fixed
+
+- **`#eqtag()` のグローバル式カウンタ保護 (`utils.typ`)**: `#eqtag()` 利用時に全体の式番号カウンタが進んでしまう問題を修正し、`math.equation` 入力のアンラップと型変換を安定化
+- **`report.typ` の見出しカウンタ取得の近代化**: `counter(heading).at(here())` を `counter(heading).get()` に更新
+
+---
+
 ## [2.4.1] - 2026-11-25
 
 ### Added

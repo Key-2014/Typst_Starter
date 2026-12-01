@@ -1,31 +1,21 @@
-# Project Template
+# Typst Starter 作業フォルダ 使い方ガイド
 
-新規プロジェクトを開始するためのテンプレートです。
+このフォルダ（`My_Typst` 等）は、Typst Starter でレポート・論文・スライドを作成するための作業フォルダです。  
+このまま **`main.typ`** を編集するだけで、すぐに文書を作成できます。
+
+> 💡 **別のレポートを新しく作りたいとき**  
+> このフォルダごとコピーして名前を変えるか、ターミナルで `typst-starter init`（論文は `typst-starter init thesis`、スライドは `typst-starter init slide`）を実行してください。
 
 ---
 
-## 使い方
+## 1. 書き始めから PDF 保存までの 3 ステップ
 
-### 1. フォルダをコピー
+### Step 1: `main.typ` を編集する
 
-`project-template/` フォルダの内容を、新しいフォルダにコピーしてください。
-
-```
-my-report/             ← 新しいフォルダ
-├── main.typ
-├── refs.bib
-├── images/
-├── .vscode/
-│   └── settings.json
-└── .gitignore
-```
-
-### 2. main.typ を編集
-
-タイトル、著者名、学生番号を自分の情報に書き換えてください。
+VS Code の左側にあるファイル一覧から **`main.typ`** をクリックして開き、タイトル・氏名・学生番号・本文を書き換えます。
 
 ```typ
-#import "@local/starter:1.0.0": *
+#import "@local/starter:2.5.0": *
 
 #show: report.with(
   title: "レポートタイトル",
@@ -40,34 +30,93 @@ my-report/             ← 新しいフォルダ
 ここに本文を書いてください。
 ```
 
-### 3. PDF を確認
+### Step 2: リアルタイムプレビューを表示する
 
-VSCode で `main.typ` を開くと、Tinymist が自動的にプレビューを表示します。
+編集中の仕上がりを確認するには、次のどちらかを行います：
+
+- エディタ右上の **プレビューアイコン** をクリックする
+- キーボードで **`Ctrl + K` を押して離したあと、`V`** を押す（macOS は **`Cmd + K` → `V`**）
+
+### Step 3: 提出用の PDF ファイルを保存する
+
+完成したら、次のどちらかの方法で `main.pdf` を書き出します：
+
+- **VS Code から保存する（おすすめ）**:
+  1. `main.typ` を開いた状態で **`Ctrl + Shift + P`**（macOS は **`Cmd + Shift + P`**）を押します。
+  2. **`Typst: Export PDF`** と入力して実行します。
+  3. このフォルダの中に **`main.pdf`** が保存されます。
+- **ターミナルから保存する（Typst CLI を導入している場合）**:
+  ```powershell
+  typst compile main.typ
+  ```
 
 ---
 
-## ディレクトリ説明
+## 2. よく使う書き方（クイックチートシート）
 
-| ファイル / ディレクトリ | 説明 |
-|---|---|
-| `main.typ` | メインファイル。ここにレポートを書く |
-| `refs.bib` | 参考文献ファイル（BibTeX 形式） |
-| `images/` | 画像を格納するディレクトリ |
-| `.vscode/settings.json` | VSCode の推奨設定 |
-| `.gitignore` | PDF ファイルを Git から除外する設定 |
+- **見出し**: 行頭に `=` を付けます（`= 大見出し`、`== 中見出し`、`=== 小見出し`）
+- **画像を入れる**: 画像ファイルを `images/` フォルダに入れ、本文に以下を書きます：
+  ```typ
+  #figure(
+    image("images/sample.png", width: 80%),
+    caption: [サンプル画像],
+  )
+  ```
+- **表を入れる**:
+  ```typ
+  #figure(
+    table(
+      columns: 3,
+      [項目], [値], [単位],
+      [長さ], [1.0], [m],
+    ),
+    caption: [測定結果],
+  )
+  ```
+- **参考文献を入れる**: `refs.bib` に文献情報を書き、`main.typ` の末尾にある `// #bibliography("refs.bib")` の先頭の `//` を消します（本文中は `@キー名` で引用）。
+
+### 便利な入力ショートカット（スニペット）
+
+`.typ` ファイル内で以下のキーワードを入力し、`Tab` または `Enter` キーを押すと雛形が自動で展開されます：
+
+| 入力する文字 | 展開される内容 |
+| --- | --- |
+| `tlr` | レポートの雛形（`report`） |
+| `tlt` | 卒業論文・修士論文の雛形（`thesis`） |
+| `tls` | スライド発表の雛形（`slides`） |
+| `typ-image` | 画像挿入ブロック |
+| `typ-table` | 表挿入ブロック |
+| `typ-frect` | 定理・定義などを囲む枠（`#frect`） |
+| `typ-tbox` | タイトル付きの枠（`#tbox`） |
+| `typ-ans` | 解答枠（`#ans`） |
+| `typ-u` | 物理単位の整形（`#u("m/s^2")`） |
 
 ---
 
-## Starter Package との関係
+## 3. フォルダの中身の説明
 
-このテンプレートは Starter Package（`@local/starter:1.0.0`）を利用しています。
+| ファイル / フォルダ | 説明 |
+| --- | --- |
+| `main.typ` | メインの原稿ファイル。ここにレポートを書きます |
+| `refs.bib` | 参考文献リストを書くファイル（BibTeX 形式） |
+| `images/` | レポートに載せたい画像ファイル（PNG / JPEG 等）を入れておくフォルダ |
+| `.vscode/settings.json` | VS Code の補完機能を使いやすくする自動設定ファイル（普段は触らなくて OK） |
+| `.gitignore` | Git を使う人向けの除外設定ファイル（普段は触らなくて OK） |
 
-`#import "@local/starter:1.0.0": *` の 1 行で、以下が自動的に適用されます：
+---
 
-- ページ設定（A4、余白 25mm/30mm）
-- フォント設定（原ノ味明朝 + フォールバック）
-- 見出し・図表・数式のスタイル
-- 数学・物理パッケージ
-- ユーティリティ関数
+## 4. Starter Package との関係・参考リンク
 
-テンプレートの内部実装を知りたい場合は、[learning/](../learning/) を参照してください。
+このフォルダの `main.typ` は Starter Package（`@local/starter:2.5.0`）を読み込んでいます。  
+`#import "@local/starter:2.5.0": *` の 1 行で、以下が自動的に適用されます：
+
+- ページ設定（A4、余白など）
+- 日本語フォント設定（原ノ味明朝 + システムフォントへの自動切替）
+- 見出し・図表・数式のレイアウト
+- 数学・物理・化学パッケージとユーティリティ関数
+
+さらに詳しい使い方や記述例は、GitHub の各ページを参照してください：
+
+- [Typst Starter トップページ（導入ガイド・FAQ）](https://github.com/Key-2014/Typst_Starter)
+- [Examples（画像・表・数式・参考文献・スライド・論文の実例集）](https://github.com/Key-2014/Typst_Starter/tree/main/examples)
+- [Learning（テンプレートの仕組みを学ぶ教材）](https://github.com/Key-2014/Typst_Starter/tree/main/learning)
