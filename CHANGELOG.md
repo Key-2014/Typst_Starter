@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.7.0] - 2026-12-07
+
+### Added
+
+- **Starter Package v2.7.0 (`package/starter/2.7.0/`) — 日本語学術組版のさらなる LaTeX 準拠強化**
+  - **物理学論文向け表スタイル (`table-style` & `#with-table-style`)**: すべての `table` セル内の両端揃え・1字下げを解除して狭いセルでの文字間間延びを解消するとともに、`report` / `thesis` に `table-style`（`"booktabs"` 三本線既定 / `"aps"` 上下二重線 / `"grid"` 全格子線）を追加し、公開関数 `#with-table-style()` で局所切替に対応（`stroke:` 明示表は互換維持）
+  - **脚注スタイル (`footnote-style`) & ぶら下げ揃え**: `footnote.entry` を `9pt`・区切り線 `35%`・番号後ろ揃えのぶら下げ組にし、数式累乗との混同を避けるため日本語では `"paren"`（`1)` 形式）を既定に設定（`"super"` 上付き切替可）
+  - **参考文献引用の間隔調整 & `cite-style`**: `@key` / `#cite(...)` 前後の和文語との境界に `0.25em` の微細アキ（句読点直前は `0pt`）を自動挿入し、`cite-style`（`"ieee"` 既定 / `"aps"` 短縮指定等）に対応
+  - **`twoside` 時の右ページ章開始 (`thesis.typ` の `chapter-start`)**: `binding: "twoside"` 時に第1見出し章および本文 1 ページ目を自動で奇数（右）ページ開始（`"odd"` 既定 / `"any"` / `"even"` 切替可）とし、挿入される白紙ページのヘッダー・フッターを自動非表示化
+
+### Changed
+
+- **図表・コード・リスト・数式ウェイト・引用ブロックの仕上げ (`utils.typ`, `report.typ`, `thesis.typ`)**:
+  - **図表まわりと本文の分離**: `figure` の上下余白を `1.6em`、図・キャプション間隔を `0.8em`、キャプション文字を `10pt` レギュラー（`leading: 0.65em`）に統一し、本文との境界を明確化
+  - **数式ウェイト統一 (`weight: "regular"`)**: Typst 数式モードの既定ウェイト `450` を本文と同じ `400`（Regular）へ揃え、本文の英数字・和文と数式内リテラル（`$"AB"$` / `$1$` / `$"..."$`）の太さズレを解消
+  - **`raw` コード表示の整備**: 等幅フォントに `Harano Aji Gothic` フォールバックを追加して日本語コメントの明朝混在を解消し、インラインピルと枠付きコードブロックを設定（`punctuation` 指定時の `raw` 保護も維持）
+  - **箇条書き・別行立て数式・引用ブロック**: `list` / `enum` に `0.5em` インデント、別行立て数式に `above/below: 1.2em`、ブロック `quote` に左罫線・字下げ解除・出典右寄せを適用
+- すべての Examples (`examples/`), 初期テンプレート (`project-template/`), スニペット, インストーラー (`installer/`), スクリプト (`scripts/`), CI (`.github/workflows/ci.yml`), ドキュメントを `2.7.0` に更新
+
+---
+
 ## [2.6.0] - 2026-12-07
 
 ### Added

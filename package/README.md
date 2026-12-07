@@ -9,10 +9,10 @@ Typst Starter のローカルパッケージです。
 
 ## 概要
 
-`package/starter/2.6.0/` は Typst のローカルパッケージ（`@local/starter:2.6.0`）の実体です（後方互換性のために `1.0.0` 等も同梱されています）。
+`package/starter/2.7.0/` は Typst のローカルパッケージ（`@local/starter:2.7.0`）の実体です（後方互換性のために `1.0.0` 等も同梱されています）。
 
-- **一般的な利用者**: リリースされているインストーラー（`Typst-Starter-Setup-*.exe` 等）を実行するだけで、Typst のローカルパッケージフォルダ（`%APPDATA%\typst\packages\local\starter\2.6.0\`）へ自動配置されます。
-- **ドキュメントでの利用**: 利用者の `.typ` ファイルから `#import "@local/starter:2.6.0": *` の 1 行で読み込まれます。
+- **一般的な利用者**: リリースされているインストーラー（`Typst-Starter-Setup-*.exe` 等）を実行するだけで、Typst のローカルパッケージフォルダ（`%APPDATA%\typst\packages\local\starter\2.7.0\`）へ自動配置されます。
+- **ドキュメントでの利用**: 利用者の `.typ` ファイルから `#import "@local/starter:2.7.0": *` の 1 行で読み込まれます。
 
 ---
 
@@ -28,7 +28,8 @@ package/
     ├── 2.3.0/                ← 旧バージョン（後方互換用）
     ├── 2.4.0/                ← 旧バージョン（後方互換用）
     ├── 2.5.0/                ← 旧バージョン（後方互換用）
-    └── 2.6.0/                ← 現行メジャーバージョン (Typst 0.15.1 対応)
+    ├── 2.6.0/                ← 旧バージョン（後方互換用）
+    └── 2.7.0/                ← 現行メジャーバージョン (Typst 0.15.1 対応)
         ├── typst.toml        ← パッケージメタ情報
         ├── lib.typ           ← 公開API（エントリーポイント）
         ├── report.typ        ← レポートテンプレート (report / project / report-header)
@@ -56,7 +57,7 @@ package/
 | `slide()` / `slides()`                                  | スライドテンプレート（show rule、自作 Modern Academic テーマ）                  |
 
 ```typ
-#import "@local/starter:2.6.0": *
+#import "@local/starter:2.7.0": *
 
 #show: report.with(
   title: "レポートタイトル",
@@ -73,7 +74,7 @@ package/
 | フィールド | 値        |
 | ---------- | --------- |
 | name       | `starter` |
-| version    | `2.6.0`   |
+| version    | `2.7.0`   |
 | entrypoint | `lib.typ` |
 | license    | `MIT`     |
 | compiler   | `0.15.1`  |
@@ -88,7 +89,7 @@ package/
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
 | `common.typ` | 外部パッケージ（physica, cetz）の管理とローカライズラベル（図・表・式・付録・謝辞等）                          |
 | `fonts.typ`  | フォントファミリーの定義（原ノ味明朝・ゴシック + New Computer Modern）                                         |
-| `utils.typ`  | ユーティリティ関数（bk, qed, pm/mp, crect, frect, tbox, ans, u, eqtag 等）および Tier 1 ラッパー（num/qty/unit/ce/showybox） |
+| `utils.typ`  | ユーティリティ関数（bk, qed, pm/mp, crect, frect, tbox, ans, u, eqtag, with-table-style 等）および Tier 1 ラッパー（num/qty/unit/ce/showybox） |
 
 ---
 
