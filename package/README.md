@@ -9,10 +9,10 @@ Typst Starter のローカルパッケージです。
 
 ## 概要
 
-`package/starter/2.5.0/` は Typst のローカルパッケージ（`@local/starter:2.5.0`）の実体です（後方互換性のために `1.0.0` 等も同梱されています）。
+`package/starter/2.6.0/` は Typst のローカルパッケージ（`@local/starter:2.6.0`）の実体です（後方互換性のために `1.0.0` 等も同梱されています）。
 
-- **一般的な利用者**: リリースされているインストーラー（`Typst-Starter-Setup-*.exe` 等）を実行するだけで、Typst のローカルパッケージフォルダ（`%APPDATA%\typst\packages\local\starter\2.5.0\`）へ自動配置されます。
-- **ドキュメントでの利用**: 利用者の `.typ` ファイルから `#import "@local/starter:2.5.0": *` の 1 行で読み込まれます。
+- **一般的な利用者**: リリースされているインストーラー（`Typst-Starter-Setup-*.exe` 等）を実行するだけで、Typst のローカルパッケージフォルダ（`%APPDATA%\typst\packages\local\starter\2.6.0\`）へ自動配置されます。
+- **ドキュメントでの利用**: 利用者の `.typ` ファイルから `#import "@local/starter:2.6.0": *` の 1 行で読み込まれます。
 
 ---
 
@@ -27,12 +27,13 @@ package/
     ├── 2.2.0/                ← 旧バージョン（後方互換用）
     ├── 2.3.0/                ← 旧バージョン（後方互換用）
     ├── 2.4.0/                ← 旧バージョン（後方互換用）
-    └── 2.5.0/                ← 現行メジャーバージョン (Typst 0.15.1 対応)
+    ├── 2.5.0/                ← 旧バージョン（後方互換用）
+    └── 2.6.0/                ← 現行メジャーバージョン (Typst 0.15.1 対応)
         ├── typst.toml        ← パッケージメタ情報
         ├── lib.typ           ← 公開API（エントリーポイント）
         ├── report.typ        ← レポートテンプレート (report / project / report-header)
         ├── thesis.typ        ← 学術論文テンプレート (thesis / thesis-cover / thesis-abstract / thesis-toc / start-appendix / thesis-acknowledgments)
-        ├── slide.typ         ← スライドテンプレート (slide / slides, Touying 0.8.0)
+        ├── slide.typ         ← スライドテンプレート (slide / slides, Modern Academic theme on Touying 0.8.0)
         ├── common.typ        ← 外部パッケージ管理 & 多言語ラベル設定
         ├── fonts.typ         ← フォント設定（原ノ味明朝・原ノ味角ゴシック優先）
         └── utils.typ         ← ユーティリティ関数（u, ans, crect, frect, tbox, pm/mp, eqtag, P/C/H 等 & Tier 1 ラッパー）
@@ -52,10 +53,10 @@ package/
 | `thesis-cover()` / `thesis-abstract()` / `thesis-toc()` | 論文用の表紙・要旨・目次（図目次・表目次対応）コンポーネント                    |
 | `start-appendix()`                                      | 論文の付録モードへの切り替え（A, A.1, (A.1), 図 A.1 へ自動切替）                |
 | `thesis-acknowledgments()`                              | 論文の謝辞セクション（章番号なし・目次・ランニングヘッダー連動、`thesis-acknowledgements` 別名あり） |
-| `slide()` / `slides()`                                  | スライドテンプレート（show rule、Touying university theme）                     |
+| `slide()` / `slides()`                                  | スライドテンプレート（show rule、自作 Modern Academic テーマ）                  |
 
 ```typ
-#import "@local/starter:2.5.0": *
+#import "@local/starter:2.6.0": *
 
 #show: report.with(
   title: "レポートタイトル",
@@ -72,7 +73,7 @@ package/
 | フィールド | 値        |
 | ---------- | --------- |
 | name       | `starter` |
-| version    | `2.5.0`   |
+| version    | `2.6.0`   |
 | entrypoint | `lib.typ` |
 | license    | `MIT`     |
 | compiler   | `0.15.1`  |

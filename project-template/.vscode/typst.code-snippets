@@ -7,7 +7,7 @@
       "typ-thesis"
     ],
     "body": [
-      "#import \"@local/starter:2.5.0\": *",
+      "#import \"@local/starter:2.6.0\": *",
       "",
       "#show: thesis.with(",
       "  title: [${1:title}],",
@@ -40,7 +40,7 @@
       ")",
       ""
     ],
-    "description": "Initialize a new academic thesis with @local/starter:2.5.0 (cover, abstract, toc, chapter-linked numbering)."
+    "description": "Initialize a new academic thesis with @local/starter:2.6.0 (cover, abstract, toc, chapter-linked numbering)."
   },
   "Typst_local_init_report": {
     "scope": "typst",
@@ -51,7 +51,7 @@
       "typ-template"
     ],
     "body": [
-      "#import \"@local/starter:2.5.0\": *",
+      "#import \"@local/starter:2.6.0\": *",
       "",
       "#show: report.with(",
       "  title: [${1:title}],",
@@ -60,11 +60,12 @@
       "  supplement-lang: \"ja\",",
       "  heading-numbering: none,",
       "  equation-numbering: none,",
+      "  figure-numbering: \"1\",",
       ")",
       "",
       "$0"
     ],
-    "description": "Initialize a new report document with @local/starter:2.5.0"
+    "description": "Initialize a new report document with @local/starter:2.6.0"
   },
   "Typst_local_init_slide": {
     "scope": "typst",
@@ -75,14 +76,14 @@
       "typ-presentation"
     ],
     "body": [
-      "#import \"@local/starter:2.5.0\": *",
+      "#import \"@local/starter:2.6.0\": *",
       "",
       "#show: slides.with(",
       "  title: [${1:Title}],",
       "  author: [${2:Author}],",
       "  date: none,",
       "  institution: [],",
-      "  font-size: 19pt,",
+      "  font-size: 20pt,",
       ")",
       "",
       "#title-slide()",
@@ -91,7 +92,7 @@
       "",
       "$0"
     ],
-    "description": "Initialize a new slide presentation with @local/starter:2.5.0"
+    "description": "Initialize a new slide presentation with @local/starter:2.6.0"
   },
   "Typst_thesis_appendix": {
     "scope": "typst",

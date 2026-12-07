@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.6.0] - 2026-12-07
+
+### Added
+
+- **Starter Package v2.6.0 (`package/starter/2.6.0/`) — 日本語学術組版の大幅強化 & Modern Academic スライドテーマ**
+  - **ゴシック見出しデフォルト & 切替オプション (`heading-font`)**: 日本語文書のタイトル・見出し（および論文の概要・目次見出し）の既定を原ノ味角ゴシック体とし、`heading-font: "mincho"` で明朝体への切替に対応
+  - **句読点スタイルのグローバル切替 (`punctuation`)**: `report` / `thesis` / `slide` に `punctuation`（`auto` / `none` 無変換，`"，．"`，`"、。"`，`"，。"`，`"、．"`）を追加し，コードブロック（`raw`）・小数・欧文を保護しつつ出力句読点を一括統一可能に
+  - **節連動の図表番号切替 (`report.typ` の `figure-numbering`)**: 通し番号 `"1"`（既定）と節リセット `"1.1"` の切替および相互参照の自動追従に対応
+  - **Modern Academic スライドテーマ刷新 (`slide.typ`)**: 外部テーマ依存を廃し Touying 0.8.0 コア上に自作テーマ（プログレスバー・セクション番号付きパンくずヘッダー・統一ネイビー配色・`#focus-slide`・`equation-numbering` 対応）を実装（従来の `#show: slide.with(...)` 互換を維持）
+  - **PDF ドキュメントメタデータ & 地域ロケール (`region: "jp"`)**: `set document(title, author, date)` の自動抽出と日本字形（`region: "jp"`）指定を追加
+
+### Changed
+
+- **日本語組版・アキ・見出し・キャプション品質の向上 (`utils.typ`, `report.typ`, `thesis.typ`, `slide.typ`)**:
+  - 和文文字とインライン数式 `$...$`・`#u()`・`#ce()` の境界を四分アキ（`0.25em`），句読点・全角括弧隣を `0pt` に自動正規化（LaTeX の `\xkanjiskip` 相当）
+  - `@ref` 直前後の不要スペースおよびソース改行由来の全角間空白を自動除去（人名等の意図的半角スペースや並列引用は維持）
+  - 日本語文書での参照・キャプション表記を理系標準（`1章` / `3.1節` / `付録A` / `式(1.1)` / `図1.1` / `表1.1`）へ統一し，`thesis.typ` の接頭辞判定を `lang` に一本化
+  - 見出し番号とタイトルの間隔を `0.8em` に拡張して複数行見出しをぶら下げインデント化し，見出しのページ末孤立防止（`sticky: true`）を適用
+  - 図表キャプションを「1行中央揃え／複数行ぶら下げインデント」へ改善
+  - 字下げ有効時の段落間隔を `leading` と同一に設定し，英語文献（`show bibliography`）を `lang: "en", region: none` で統一
+- すべての Examples (`examples/`), 初期テンプレート (`project-template/`), スニペット, インストーラー (`installer/`), スクリプト (`scripts/`), CI (`.github/workflows/ci.yml`), ドキュメントを `2.6.0` に更新
+
+### Fixed
+
+- **`#u()` の書体統一・無空白記法対応・`dot` 表記インライン化 (`utils.typ`)**: `#u("9.8m/s")` や `#u("25℃")` に対応し（`#u("1/s")` は純単位として維持），`dot` 表記が別行ブロック化しないよう修正のうえ常にインライン数式として出力
+- **`datetime` の自動フォーマット (`utils.typ`, `report.typ`, `thesis.typ`)**: `report(date: ...)` と `thesis-cover(date: ...)` に `datetime` を渡した場合も `YYYY年M月D日` / `Month D, YYYY` に自動整形
+
+---
+
 ## [2.5.0] - 2026-12-01
 
 ### Added

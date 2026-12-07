@@ -3,7 +3,7 @@
 Typst Starter 用の補助スクリプトです。
 
 > 💡 **通常のご利用ではスクリプトの実行は不要です**
-> リリースされているインストーラー（`Typst-Starter-Setup-*.exe` 等）を実行すると、Typst Starter パッケージ（`@local/starter:2.5.0`）はローカルパッケージフォルダ（`%APPDATA%\typst\packages\local\starter\2.5.0\`）へ**自動的に配置**されます。
+> リリースされているインストーラー（`Typst-Starter-Setup-*.exe` 等）を実行すると、Typst Starter パッケージ（`@local/starter:2.6.0`）はローカルパッケージフォルダ（`%APPDATA%\typst\packages\local\starter\2.6.0\`）へ**自動的に配置**されます。
 > 
 > 本スクリプト（`install-package.ps1`）は、パッケージを自分で開発・修正した際の手動再インストールや、CLI/CI でのセットアップ時に利用する補助ツールです。
 
@@ -15,13 +15,13 @@ Typst Starter 用の補助スクリプトです。
 | --------------------- | ------------------------------------------------------------------------------------------------- |
 | `install.ps1` (ルート) | Windows 向けワンライナー導入スクリプト（GitHub Releases から最新 CLI をダウンロードして自動配置） |
 | `install.sh` (ルート)  | macOS / Linux 向けワンライナー導入スクリプト（OS/アーキテクチャ自動判定で最新 CLI をダウンロード） |
-| `install-package.ps1` | Starter Package (`@local/starter:2.5.0`) をローカルにインストールする（開発・手動セットアップ用） |
+| `install-package.ps1` | Starter Package (`@local/starter:2.6.0`) をローカルにインストールする（開発・手動セットアップ用） |
 
 ---
 
 ## install-package.ps1
 
-Starter Package（`package/starter/2.5.0/`）を手動で Typst のローカルパッケージディレクトリにコピーします。
+Starter Package（`package/starter/2.6.0/`）を手動で Typst のローカルパッケージディレクトリにコピーします。
 
 ### 実行方法
 
@@ -44,15 +44,15 @@ powershell -ExecutionPolicy Bypass -File scripts\install-package.ps1 -CreateProj
 
 ### 動作
 
-1. `package/starter/2.5.0/` の全ファイルを
-2. `%APPDATA%\typst\packages\local\starter\2.5.0\`（macOS/Linux では `~/.local/share/typst/packages/local/starter/2.5.0/`）にコピーします
+1. `package/starter/2.6.0/` の全ファイルを
+2. `%APPDATA%\typst\packages\local\starter\2.6.0\`（macOS/Linux では `~/.local/share/typst/packages/local/starter/2.6.0/`）にコピーします
 3. 検出されたエディタ（VS Code / Cursor / Antigravity / Windsurf / VSCodium 等）のユーザー設定フォルダへ、グローバルスニペット（`typst-starter.code-snippets`）と `[typst]` 推奨設定（非破壊マージ）を配置します
 4. 既存の `My_Typst` がある場合はユーザーファイルを保持したまま `.vscode/settings.json`・`.gitignore` の同期と旧版ワークスペーススニペット削除を行い、`-CreateProject` を指定した場合はユーザーホーム直下に新規プロジェクトフォルダを初期化します
 
 ### インストール先（Windows）
 
 ```
-C:\Users\<ユーザー名>\AppData\Roaming\typst\packages\local\starter\2.5.0\
+C:\Users\<ユーザー名>\AppData\Roaming\typst\packages\local\starter\2.6.0\
 ```
 
 ---
