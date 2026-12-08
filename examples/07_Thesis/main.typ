@@ -5,7 +5,7 @@
 // 章番号に連動する数式・図表番号、ランニングヘッダー、
 // 付録モードへの切り替え（start-appendix）を備えています。
 
-#import "@local/starter:2.7.0": *
+#import "@local/starter:2.8.0": *
 
 // 1. 論文テンプレートを適用
 #show: thesis.with(
@@ -93,7 +93,6 @@ Typst 内でのベクター作図には `cetz` パッケージを利用できる
   table(
     columns: (auto, auto, auto),
     align: (left, center, right),
-    stroke: (x, y) => if y == 0 { (bottom: 1.5pt) } else if y == 3 { (bottom: 1.5pt) } else { none },
     table.header([*定数名*], [*記号*], [*標準値*]),
     [真空中の光速], [$c$], [#qty("2.99792458e8", "m/s")],
     [電気素量], [$e$], [#qty("1.602176634e-19", "C")],

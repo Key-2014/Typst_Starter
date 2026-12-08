@@ -15,7 +15,7 @@
 VS Code の左側にあるファイル一覧から **`main.typ`** をクリックして開き、タイトル・氏名・学生番号・本文を書き換えます。
 
 ```typ
-#import "@local/starter:2.7.0": *
+#import "@local/starter:2.8.0": *
 
 #show: report.with(
   title: "レポートタイトル",
@@ -107,13 +107,13 @@ VS Code の左側にあるファイル一覧から **`main.typ`** をクリッ�
 
 ## 4. Starter Package との関係・参考リンク
 
-このフォルダの `main.typ` は Starter Package（`@local/starter:2.7.0`）を読み込んでいます。  
-`#import "@local/starter:2.7.0": *` の 1 行で、以下が自動的に適用されます：
+このフォルダの `main.typ` は Starter Package（`@local/starter:2.8.0`）を読み込んでいます。  
+`#import "@local/starter:2.8.0": *` の 1 行で、以下が自動的に適用されます：
 
-- ページ設定（A4、余白など）
-- 日本語フォント・組版設定（原ノ味明朝 + ゴシック見出し既定 + LaTeX 風の和文・数式・引用アキ調整・数式ウェイト統一）
-- 見出し・図表余白（`1.6em`）・キャプション（`10pt`・ぶら下げインデント）・三本線表（`booktabs` 既定 / `aps` / `grid`）・ぶら下げ脚注（`1)` 既定）・`raw` コード枠の自動整形
-- 数学・物理・化学パッケージとユーティリティ関数（句読点一括切替 `punctuation`、`table-style` / `cite-style` / `footnote-style`、`#u("9.8m/s")` 等）
+- ページ設定（A4、上下余白 `26mm`/`30mm`、本文 `10.5pt` + 和欧光学比率 `0.94` など）
+- 日本語フォント・組版設定（原ノ味明朝 + ゴシック見出し/強調既定 + LaTeX 風の和文・数式・引用アキ調整・仮想ボディ行リズム・数式ウェイト統一）
+- 見出し・図表余白（`1.6em`）・キャプション（`9.5pt`・`mincho`/`gothic`/`colon`切替・`#flex-caption`）・三本線表（`booktabs` 既定 / `aps` / `grid` + `#with-table-break` による長表分割切替）・ぶら下げ脚注（`1)` 既定）・`raw` コード枠の自動整形
+- 数学・物理・化学パッケージとユーティリティ関数（句読点一括切替 `punctuation`、`table-style` / `cite-style`（`"ieee"`, `"aps"`, `"aip"`, `"sup-bracket"`） / `footnote-style`、`color-links` / `line-numbers`、`#u("9.8m/s")` 等）
 
 さらに詳しい使い方や記述例は、GitHub の各ページを参照してください：
 

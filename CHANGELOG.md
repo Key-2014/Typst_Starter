@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.8.0] - 2026-12-08
+
+### Added
+
+- **Starter Package v2.8.0 (`package/starter/2.8.0/`) — 日本語美文書組版・学位論文・レポート機能の大幅拡充**
+  - **和欧光学バランス・仮想ボディ行リズム (`font-size: 10.5pt`, `ja-scale: 0.94`, `covers: "latin-in-cjk"`)**: 欧文と和文の見かけの大きさを光学的に均等化し、`top-edge` / `bottom-edge` の統一と引き締めた行送り（`0.72em` / `0.75em`）・余白設計（上下 `26mm`/`30mm`）を導入（`fonts.typ` の `_raw-font-family` 重複定義も整理）
+  - **強調・キャプション様式オプション (`strong-font`, `caption-style`)**: `*強調*` をゴシック太字、` _強調_ ` を和文ゴシック正体／欧文斜体（数式フォント保護）とし、`caption-style`（`"mincho"` 既定 / `"gothic"` / `"colon"`）を追加
+  - **目次・本文キャプション使い分け (`#flex-caption`)**: `#flex-caption(short, long)` により、目次（図目次・表目次）では短い見出し・本文では詳細な説明を自動切替
+  - **長表のページ分割対応とフロート制御 (`table-breakable`, `#with-table-break`, `float-figures`)**: 既定では短表や図が節をまたがない安全な非分割インライン配置（`table-breakable: false`, `float-figures: none`）としつつ、`table-breakable: true` や `#with-table-break(true)` で `booktabs` / `aps` 複線 / `grid` 表のヘッダ反復付きページまたぎに対応し、`float-figures: "auto"` オプトイン時は章頭・タイトル直上・同頁見出し直上への飛び出しを防ぐボトムフロートガードを適用
+  - **学位論文組版の完成度向上 (`thesis.typ`)**: 章開始ページを LaTeX `plain` 様式（ヘッダなし・フッタ中央ページ番号）化、`twoside` 時の偶数ページ=章／奇数ページ=節ヘッダ切替、`chapter-style`（`"block"` 既定 / `"inline"`）、レベル 4 見出し、`lang: auto` による `thesis-cover` / `thesis-abstract` / `thesis-toc` / `thesis-acknowledgments` の言語自動継承、図表目次ドットリーダーとラベル幅の調整
+  - **レポート機能拡張 (`report.typ`)**: `paper`, `margin`, `subtitle`, `affiliation`, `abstract`, レベル 1〜4 見出し階層、ドットリーダー付き `#outline()`、および共用 `#start-appendix()`（`utils.typ` へ統合）に対応
+  - **引用スタイル追加 (`"aip"`, `"sup-bracket"` `^[1]`) & 文献欄整形 (`9.5pt`)**: 既定 `"ieee"` を維持しつつ、物理学系向け上付き引用スタイルとタイポグラフィ整形を追加（`slide.typ` 含む）
+  - **閲覧向けリンク着色 (`color-links`) & 校閲用行番号 (`line-numbers`)**: 電子提出用（`thesis(binding: "digital")` では `auto` により既定 ON）のリンク・引用着色と、見出し・図表等を除外した余白行番号オプションを追加
+
+### Changed
+
+- すべての Examples (`examples/`)、初期テンプレート (`project-template/`)、スニペット、インストーラー (`installer/`)、スクリプト (`scripts/`)、CI (`.github/workflows/ci.yml`)、ドキュメントを `2.8.0` に更新
+- `examples/07_Thesis/main.typ` の手動表罫線上書きを削除し、組込みの `booktabs` 既定スタイルを直接利用するよう整理
+
+### Fixed
+
+- `thesis-abstract` の中央ブロック配置のずれおよび `thesis` ヘッダ補助関数の変数シャドウイングを修正
+
+---
+
 ## [2.7.0] - 2026-12-07
 
 ### Added
