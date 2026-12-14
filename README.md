@@ -518,4 +518,11 @@ Typst について詳しく学ぶには、公式ドキュメントを参照し�
 
 ## 17. License
 
-[MIT License](LICENSE)
+- 本体: [MIT License](LICENSE)
+- サードパーティライセンス（配布バイナリに含まれる Go 標準ライブラリ等）: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+
+---
+
+## 18. Note
+
+本リポジトリに含まれるコード、テンプレート、およびドキュメントは、生成 AI を活用して作成・編集されています。公開前に動作確認を行っておりますが、ご利用は [MIT License](LICENSE) に基づき自己責任でお願いいたします。
