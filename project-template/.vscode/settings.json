@@ -2,6 +2,10 @@
   "[typst]": {
     "editor.quickSuggestions": {
       "strings": true
-    }
+    },
+    "editor.wordWrap": "on",
+    "editor.wrappingIndent": "same",
+    "editor.suggest.snippetsPreventQuickSuggestions": false,
+    "editor.tabSize": 2
   }
 }

@@ -108,19 +108,19 @@ func installSnippetsAndSettings(editors []editorTarget) {
 	}
 }
 
-// mergeTypstSettings idempotently ensures [typst].editor.quickSuggestions.strings = true
-// without overwriting unrelated user settings or modifying JSONC files.
+// mergeTypstSettings idempotently ensures recommended [typst] editor settings
+// without overwriting user overrides, unrelated settings, or JSONC files.
 func mergeTypstSettings(settingsPath, label string) error {
 	data, err := os.ReadFile(settingsPath)
 	if os.IsNotExist(err) || (err == nil && strings.TrimSpace(string(data)) == "") {
 		if mkErr := os.MkdirAll(filepath.Dir(settingsPath), 0755); mkErr != nil {
 			return fmt.Errorf("failed to prepare directory for %s: %w", settingsPath, mkErr)
 		}
-		defaultJSON := "{\n  \"[typst]\": {\n    \"editor.quickSuggestions\": {\n      \"strings\": true\n    }\n  }\n}\n"
+		defaultJSON := "{\n  \"[typst]\": {\n    \"editor.quickSuggestions\": {\n      \"strings\": true\n    },\n    \"editor.wordWrap\": \"on\",\n    \"editor.wrappingIndent\": \"same\",\n    \"editor.suggest.snippetsPreventQuickSuggestions\": false,\n    \"editor.tabSize\": 2\n  }\n}\n"
 		if wErr := os.WriteFile(settingsPath, []byte(defaultJSON), 0644); wErr != nil {
 			return fmt.Errorf("failed to write %s: %w", settingsPath, wErr)
 		}
-		fmt.Printf("      [OK] %s settings.json created with [typst] quickSuggestions.\n", label)
+		fmt.Printf("      [OK] %s settings.json created with [typst] editor settings.\n", label)
 		return nil
 	}
 	if err != nil {
@@ -131,36 +131,70 @@ func mergeTypstSettings(settingsPath, label string) error {
 	if err := json.Unmarshal(data, &root); err != nil {
 		raw := string(data)
 		if strings.Contains(raw, `"[typst]"`) && strings.Contains(raw, `"editor.quickSuggestions"`) && strings.Contains(raw, `"strings"`) {
-			fmt.Printf("      [OK] %s settings.json (JSONC) appears to already configure [typst] quickSuggestions; left untouched.\n", label)
+			fmt.Printf("      [OK] %s settings.json (JSONC) appears to already configure [typst] settings; left untouched.\n", label)
 			return nil
 		}
 		fmt.Printf("      [INFO] Skipped %s settings.json (JSONC comments or non-strict JSON; left untouched).\n", label)
-		fmt.Println("             To enable snippet suggestions inside Typst strings, ensure your settings.json contains:")
-		fmt.Println("             \"[typst]\": { \"editor.quickSuggestions\": { \"strings\": true } }")
+		fmt.Println("             To enable recommended Typst editor settings, ensure your settings.json contains:")
+		fmt.Println("             \"[typst]\": { \"editor.quickSuggestions\": { \"strings\": true }, \"editor.wordWrap\": \"on\", \"editor.wrappingIndent\": \"same\", \"editor.suggest.snippetsPreventQuickSuggestions\": false, \"editor.tabSize\": 2 }")
 		return nil
 	}
 	if root == nil {
 		root = make(map[string]any)
 	}
 
+	changed := false
+
 	typstMap, ok := root["[typst]"].(map[string]any)
 	if !ok {
 		typstMap = make(map[string]any)
 		root["[typst]"] = typstMap
+		changed = true
 	}
 
 	qsMap, ok := typstMap["editor.quickSuggestions"].(map[string]any)
 	if !ok {
 		qsMap = make(map[string]any)
 		typstMap["editor.quickSuggestions"] = qsMap
+		changed = true
 	}
 
-	if existing, ok := qsMap["strings"].(bool); ok && existing {
-		fmt.Printf("      [OK] %s settings.json already enables [typst] quickSuggestions.\n", label)
+	if existing, ok := qsMap["strings"].(bool); !ok || !existing {
+		qsMap["strings"] = true
+		changed = true
+	}
+
+	if wordWrap, exists := typstMap["editor.wordWrap"]; !exists || wordWrap == nil {
+		typstMap["editor.wordWrap"] = "on"
+		changed = true
+	} else if s, ok := wordWrap.(string); ok && strings.TrimSpace(s) == "" {
+		typstMap["editor.wordWrap"] = "on"
+		changed = true
+	}
+
+	if wrappingIndent, exists := typstMap["editor.wrappingIndent"]; !exists || wrappingIndent == nil {
+		typstMap["editor.wrappingIndent"] = "same"
+		changed = true
+	} else if s, ok := wrappingIndent.(string); ok && strings.TrimSpace(s) == "" {
+		typstMap["editor.wrappingIndent"] = "same"
+		changed = true
+	}
+
+	if snipPrevent, exists := typstMap["editor.suggest.snippetsPreventQuickSuggestions"]; !exists || snipPrevent == nil {
+		typstMap["editor.suggest.snippetsPreventQuickSuggestions"] = false
+		changed = true
+	}
+
+	if tabSize, exists := typstMap["editor.tabSize"]; !exists || tabSize == nil {
+		typstMap["editor.tabSize"] = 2
+		changed = true
+	}
+
+	if !changed {
+		fmt.Printf("      [OK] %s settings.json already configures [typst] editor settings.\n", label)
 		return nil
 	}
 
-	qsMap["strings"] = true
 	out, err := json.MarshalIndent(root, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to serialize %s: %w", settingsPath, err)
@@ -169,7 +203,7 @@ func mergeTypstSettings(settingsPath, label string) error {
 	if err := os.WriteFile(settingsPath, out, 0644); err != nil {
 		return fmt.Errorf("failed to write %s: %w", settingsPath, err)
 	}
-	fmt.Printf("      [OK] %s settings.json updated with [typst] quickSuggestions.\n", label)
+	fmt.Printf("      [OK] %s settings.json updated with [typst] editor settings.\n", label)
 	return nil
 }
 

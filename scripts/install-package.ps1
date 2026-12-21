@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
-$PackageSource = Join-Path $RepoRoot "package\starter\2.8.0"
+$PackageSource = Join-Path $RepoRoot "package\starter\2.9.0"
 $TemplateSource = Join-Path $RepoRoot "project-template"
 
 if ($IsWindows -or $env:OS -eq "Windows_NT") {
@@ -21,14 +21,14 @@ elseif ($env:XDG_DATA_HOME) {
 else {
     $BaseDataDir = Join-Path $HOME ".local/share"
 }
-$TypstDataDir = Join-Path $BaseDataDir "typst\packages\local\starter\2.8.0"
+$TypstDataDir = Join-Path $BaseDataDir "typst\packages\local\starter\2.9.0"
 
 Write-Host "==================================================" -ForegroundColor Cyan
-Write-Host "     Typst Starter Package Installer v2.8.0       " -ForegroundColor Cyan
+Write-Host "     Typst Starter Package Installer v2.9.0       " -ForegroundColor Cyan
 Write-Host "==================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# 1. パッケージ配置 (2.8.0)
+# 1. パッケージ配置 (2.9.0)
 if (-not (Test-Path $PackageSource)) {
     Write-Host "[ERROR] Package source not found: $PackageSource" -ForegroundColor Red
     exit 1
@@ -40,7 +40,7 @@ if (-not (Test-Path $TypstDataDir)) {
 }
 
 Copy-Item -Path (Join-Path $PackageSource "*") -Destination $TypstDataDir -Recurse -Force
-Write-Host "[OK] Package (@local/starter:2.8.0) installed to: $TypstDataDir" -ForegroundColor Green
+Write-Host "[OK] Package (@local/starter:2.9.0) installed to: $TypstDataDir" -ForegroundColor Green
 
 # 1.5. エディタ横断のグローバルスニペット & 推奨設定配置
 function Get-EditorConfigBaseDir {
@@ -92,29 +92,29 @@ function Merge-TypstSettingsJson {
         [string]$Label
     )
 
+    $defaultJson = "{`n  `"[typst]`": {`n    `"editor.quickSuggestions`": {`n      `"strings`": true`n    },`n    `"editor.wordWrap`": `"on`",`n    `"editor.wrappingIndent`": `"same`",`n    `"editor.suggest.snippetsPreventQuickSuggestions`": false,`n    `"editor.tabSize`": 2`n  }`n}`n"
+
     $parentDir = Split-Path -Parent $Path
     if (-not (Test-Path $Path)) {
         if (-not (Test-Path $parentDir)) {
             New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
         }
-        $defaultJson = "{`n  `"[typst]`": {`n    `"editor.quickSuggestions`": {`n      `"strings`": true`n    }`n  }`n}`n"
         [System.IO.File]::WriteAllText($Path, $defaultJson, [System.Text.UTF8Encoding]::new($false))
-        Write-Host "[OK] $Label settings.json created with [typst] quickSuggestions." -ForegroundColor Green
+        Write-Host "[OK] $Label settings.json created with [typst] editor settings." -ForegroundColor Green
         return
     }
 
     $raw = Get-Content -Path $Path -Raw -Encoding UTF8
     if ([string]::IsNullOrWhiteSpace($raw)) {
-        $defaultJson = "{`n  `"[typst]`": {`n    `"editor.quickSuggestions`": {`n      `"strings`": true`n    }`n  }`n}`n"
         [System.IO.File]::WriteAllText($Path, $defaultJson, [System.Text.UTF8Encoding]::new($false))
-        Write-Host "[OK] $Label settings.json created with [typst] quickSuggestions." -ForegroundColor Green
+        Write-Host "[OK] $Label settings.json created with [typst] editor settings." -ForegroundColor Green
         return
     }
 
     # JSONC のコメントを保持するため、コメントを含む場合はパース・書き換えを行わず保護する
     if (($raw -match '(?m)(^|[^:])//') -or ($raw -match '/\*')) {
         if ($raw.Contains('"[typst]"') -and $raw.Contains('"editor.quickSuggestions"') -and $raw.Contains('"strings"')) {
-            Write-Host "[OK] $Label settings.json (JSONC) appears to already configure [typst] quickSuggestions; left untouched." -ForegroundColor DarkGreen
+            Write-Host "[OK] $Label settings.json (JSONC) appears to already configure [typst] settings; left untouched." -ForegroundColor DarkGreen
         }
         else {
             Write-Host "[INFO] Skipped $Label settings.json (JSONC comments detected; left untouched)." -ForegroundColor Yellow
@@ -134,15 +134,11 @@ function Merge-TypstSettingsJson {
         $jsonObj = New-Object PSObject
     }
 
-    if (($null -ne $jsonObj.'[typst]') -and ($jsonObj.'[typst]' -is [System.Management.Automation.PSCustomObject]) -and
-        ($null -ne $jsonObj.'[typst]'.'editor.quickSuggestions') -and ($jsonObj.'[typst]'.'editor.quickSuggestions' -is [System.Management.Automation.PSCustomObject]) -and
-        ($jsonObj.'[typst]'.'editor.quickSuggestions'.'strings' -eq $true)) {
-        Write-Host "[OK] $Label settings.json already enables [typst] quickSuggestions." -ForegroundColor DarkGreen
-        return
-    }
+    $changed = $false
 
     if ($null -eq $jsonObj.'[typst]' -or $jsonObj.'[typst]' -isnot [System.Management.Automation.PSCustomObject]) {
         $jsonObj | Add-Member -MemberType NoteProperty -Name '[typst]' -Value (New-Object PSObject) -Force
+        $changed = $true
     }
     $typstObj = $jsonObj.'[typst]'
 
@@ -151,19 +147,47 @@ function Merge-TypstSettingsJson {
             $typstObj.psobject.Properties.Remove('editor.quickSuggestions')
         }
         $typstObj | Add-Member -MemberType NoteProperty -Name 'editor.quickSuggestions' -Value (New-Object PSObject) -Force
+        $changed = $true
     }
     $qsObj = $typstObj.'editor.quickSuggestions'
 
-    if ($null -eq $qsObj.'strings') {
+    if ($null -eq $qsObj.psobject.Properties['strings'] -or $qsObj.'strings' -ne $true) {
         $qsObj | Add-Member -MemberType NoteProperty -Name 'strings' -Value $true -Force
+        $changed = $true
     }
-    else {
-        $qsObj.'strings' = $true
+
+    $wordWrapProp = $typstObj.psobject.Properties['editor.wordWrap']
+    if ($null -eq $wordWrapProp -or $null -eq $wordWrapProp.Value -or (($wordWrapProp.Value -is [string]) -and [string]::IsNullOrWhiteSpace($wordWrapProp.Value))) {
+        $typstObj | Add-Member -MemberType NoteProperty -Name 'editor.wordWrap' -Value 'on' -Force
+        $changed = $true
+    }
+
+    $wrappingIndentProp = $typstObj.psobject.Properties['editor.wrappingIndent']
+    if ($null -eq $wrappingIndentProp -or $null -eq $wrappingIndentProp.Value -or (($wrappingIndentProp.Value -is [string]) -and [string]::IsNullOrWhiteSpace($wrappingIndentProp.Value))) {
+        $typstObj | Add-Member -MemberType NoteProperty -Name 'editor.wrappingIndent' -Value 'same' -Force
+        $changed = $true
+    }
+
+    $snipPreventProp = $typstObj.psobject.Properties['editor.suggest.snippetsPreventQuickSuggestions']
+    if ($null -eq $snipPreventProp -or $null -eq $snipPreventProp.Value) {
+        $typstObj | Add-Member -MemberType NoteProperty -Name 'editor.suggest.snippetsPreventQuickSuggestions' -Value $false -Force
+        $changed = $true
+    }
+
+    $tabSizeProp = $typstObj.psobject.Properties['editor.tabSize']
+    if ($null -eq $tabSizeProp -or $null -eq $tabSizeProp.Value) {
+        $typstObj | Add-Member -MemberType NoteProperty -Name 'editor.tabSize' -Value 2 -Force
+        $changed = $true
+    }
+
+    if (-not $changed) {
+        Write-Host "[OK] $Label settings.json already configures [typst] editor settings." -ForegroundColor DarkGreen
+        return
     }
 
     $mergedJson = ($jsonObj | ConvertTo-Json -Depth 100) + "`n"
     [System.IO.File]::WriteAllText($Path, $mergedJson, [System.Text.UTF8Encoding]::new($false))
-    Write-Host "[OK] $Label settings.json updated with [typst] quickSuggestions." -ForegroundColor Green
+    Write-Host "[OK] $Label settings.json updated with [typst] editor settings." -ForegroundColor Green
 }
 
 function Sync-ExistingProjectConfig {

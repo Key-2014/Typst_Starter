@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.9.0] - 2026-12-21
+
+### Added
+
+- **Starter Package v2.9.0 (`package/starter/2.9.0/`) — 理系参考文献組版・未引用文献制御・見出しスケール統一**
+  - **組込み物理学向け引用スタイル (`cite-style: "physics"` 既定) & 文献欄整形 (`utils.typ`, `report.typ`, `thesis.typ`, `slide.typ`)**: APS / JPSJ に準拠した組み込み `physics` CSL（`[1]` 引用＋論文タイトル・太字巻数・年号・`author` 置換・学位論文・会議録・Web 等対応）を新設して既定化し、`sup-bracket` も同ベースへ統合。さらに文献欄の日本語/英語混在整形（和文文献の `博士論文` / `修士論文`・`and` 除去・`版` 表記、核種/化学式の上下付き・`\mathrm`/`\text`/`\url` 展開、日本語斜体抑止、行間/列間隔調整）を追加（従来の `"ieee"` も `cite-style: "ieee"` で継続利用可能）
+  - **未引用文献・全件出力制御 (`#nocite`, `bib-full`) & `typ-nocite` スニペット (`utils.typ`, `lib.typ`, `report.typ`, `thesis.typ`, `slide.typ`, `project-template/.vscode/typst.code-snippets`)**: LaTeX `\nocite` 相当の公開ヘルパー `#nocite(..keys)`（`<key>` ラベル / `"key"` 文字列 / 配列対応）と `bib-full: false` オプションを追加し、非表示引用（`form: none`）で和文アキや `color-links` 着色が誤発火しないよう保護
+- **VS Code 推奨 Typst 設定 & 拡張機能レコメンド (`project-template/.vscode/`, `installer/editors.go`, `scripts/install-package.ps1`)**:
+  - `project-template/.vscode/extensions.json`（`myriad-dreamin.tinymist`）を追加し、`settings.json` およびインストーラー/スクリプトの非破壊マージ（既存ユーザー上書き保護・厳密冪等）対象を 5 項目（`editor.quickSuggestions.strings`, `editor.wordWrap`, `editor.wrappingIndent`, `editor.suggest.snippetsPreventQuickSuggestions`, `editor.tabSize`）へ拡張
+
+### Changed
+
+- **LaTeX 基準の見出し・タイトルスケール統一 (`report.typ`, `thesis.typ`, `utils.typ`)**: `report` / `thesis` の各見出しレベル、タイトル/サブタイトル、`thesis-abstract` / `thesis-toc` 見出し、および `bib-heading-size` を `font-size` 基準の LaTeX（`jsarticle` / `jlreq`）比率で算出するよう統一
+- すべての Examples (`examples/`)、初期テンプレート (`project-template/`)、スニペット、インストーラー (`installer/`)、スクリプト (`scripts/`)、CI (`.github/workflows/ci.yml`)、ドキュメントを `2.9.0` に更新
+
+### Fixed
+
+- **表示ブロック直後の継続行インデント抑制拡張 (`utils.typ`)**: `suppress-eq-indent` を箇条書き・番号付きリスト・用語リスト（ネストやリスト内数式含む）、引用ブロック（`#quote(block: true)`）、コードブロック（`raw(block: true)`）直後の空行なし継続行にも対応させ、`#noindent` 併用時の二重負インデントを防止
+
+---
+
 ## [2.8.0] - 2026-12-08
 
 ### Added

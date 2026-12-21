@@ -212,7 +212,7 @@ typst fonts | grep Harano
 
 ## 9. Starter Package 導入
 
-Starter Package（`@local/starter:2.8.0`）は、**① コマンド 1 行** または **② インストーラーのダウンロード実行** のどちらかで自動導入されます。
+Starter Package（`@local/starter:2.9.0`）は、**① コマンド 1 行** または **② インストーラーのダウンロード実行** のどちらかで自動導入されます。
 
 - **おすすめは ①**: 警告画面が出ず、1 回の貼り付けだけで完了します。
 - **コマンド入力が不安な方は ②**: ファイルをダウンロードしてダブルクリックで実行できます。
@@ -233,7 +233,7 @@ curl -fsSL https://raw.githubusercontent.com/Key-2014/Typst_Starter/main/install
 ```
 
 これだけで以下の準備がすべて自動で完了します：
-1. **Package の自動配置**: Typst のローカルパッケージフォルダへ最新版（`2.8.0`）が配置されます。
+1. **Package の自動配置**: Typst のローカルパッケージフォルダへ最新版（`2.9.0`）が配置されます。
 2. **エディタ設定・入力ショートカット（スニペット）の自動反映**: VS Code・Cursor・Antigravity・Windsurf・VSCodium 等を自動検出し、専用スニペット（`typst-starter.code-snippets`）と推奨設定を安全に追加します。
 3. **作業フォルダの作成**: ホームフォルダ直下にレポート用の作業フォルダ **`My_Typst`** が作成されます（既に存在する場合は `main.typ` などの自分のファイルは消さずに、設定ファイルだけを最新化します）。
 4. **CLI コマンドの登録**: ターミナルから `typst-starter` コマンドが使えるようになります。
@@ -306,6 +306,7 @@ curl -fsSL https://raw.githubusercontent.com/Key-2014/Typst_Starter/main/install
 | `typ-tbox` | タイトル付きの枠（`#tbox`） |
 | `typ-ans` | 最終解答などを目立たせる解答枠（`#ans`） |
 | `typ-u` | 物理単位の整形（例: `#u("m/s^2")`） |
+| `typ-nocite` | 引用なしで参考文献一覧に追加（`#nocite(<key>)`） |
 | `typ-appendix` | 論文の付録モード切替（`#start-appendix()`） |
 | `typ-ack` | 論文の謝辞セクション（`#thesis-acknowledgments`） |
 
@@ -329,10 +330,10 @@ curl -fsSL https://raw.githubusercontent.com/Key-2014/Typst_Starter/main/install
 ```
 
 #### 手動配置の場合
-`package/starter/2.8.0/` フォルダを手動で各 OS のローカルパッケージディレクトリに配置してください：
+`package/starter/2.9.0/` フォルダを手動で各 OS のローカルパッケージディレクトリに配置してください：
 
-- **Windows**: `%APPDATA%\typst\packages\local\starter\2.8.0\`
-- **macOS / Linux**: `~/.local/share/typst/packages/local/starter/2.8.0/`（または `$XDG_DATA_HOME/typst/packages/local/starter/2.8.0/`）
+- **Windows**: `%APPDATA%\typst\packages\local\starter\2.9.0\`
+- **macOS / Linux**: `~/.local/share/typst/packages/local/starter/2.9.0/`（または `$XDG_DATA_HOME/typst/packages/local/starter/2.9.0/`）
 
 </details>
 
@@ -359,7 +360,7 @@ VS Code の左側にあるファイル一覧から **`main.typ`** をクリッ�
 タイトル・氏名・学生番号・本文を自分の内容に書き換えてみましょう：
 
 ```typ
-#import "@local/starter:2.8.0": *
+#import "@local/starter:2.9.0": *
 
 #show: report.with(
   title: "物理学実験レポート",
@@ -374,7 +375,7 @@ VS Code の左側にあるファイル一覧から **`main.typ`** をクリッ�
 ここに本文を書いてください。
 ```
 
-> ✅ 1 行目の `#import "@local/starter:2.8.0": *` に赤い波線（エラー）が出なければ、Starter Package の導入は成功しています。
+> ✅ 1 行目の `#import "@local/starter:2.9.0": *` に赤い波線（エラー）が出なければ、Starter Package の導入は成功しています。
 
 ### 3. リアルタイムプレビューを表示する
 
@@ -406,7 +407,7 @@ VS Code の左側にあるファイル一覧から **`main.typ`** をクリッ�
 - インストール直後は設定が反映されていないことがあります。**ターミナル（PowerShell）を一度すべて閉じて、新しく開き直してから**もう一度試してください。
 - macOS / Linux で `typst-starter` が見つからない場合は、`~/.zshrc`（または `~/.bashrc`）に `export PATH="$HOME/.local/bin:$PATH"` を追加してターミナルを開き直してください。
 
-### Q2. `#import "@local/starter:2.8.0": *` に赤い波線・エラーが出る
+### Q2. `#import "@local/starter:2.9.0": *` に赤い波線・エラーが出る
 - [9. Starter Package 導入](#9-starter-package-導入) のインストーラーをもう一度実行したあと、**VS Code を一度閉じて再起動**してください。
 
 ### Q3. プレビュー画面が自動で表示されない
@@ -438,6 +439,7 @@ project-template/
 ├── refs.bib            ← 参考文献
 ├── images/             ← 画像格納用
 ├── .vscode/            ← VS Code 設定
+│   ├── extensions.json
 │   └── settings.json
 └── .gitignore          ← PDF 除外設定
 ```

@@ -71,12 +71,24 @@ func TestMergeTypstSettings_IdempotentAndSafe(t *testing.T) {
 		if val, ok := qsMap["strings"].(bool); !ok || !val {
 			t.Fatalf("expected strings=true, got %v", qsMap["strings"])
 		}
+		if typstMap["editor.wordWrap"] != "on" {
+			t.Fatalf("expected editor.wordWrap=on, got %v", typstMap["editor.wordWrap"])
+		}
+		if typstMap["editor.wrappingIndent"] != "same" {
+			t.Fatalf("expected editor.wrappingIndent=same, got %v", typstMap["editor.wrappingIndent"])
+		}
+		if val, ok := typstMap["editor.suggest.snippetsPreventQuickSuggestions"].(bool); !ok || val {
+			t.Fatalf("expected snippetsPreventQuickSuggestions=false, got %v", typstMap["editor.suggest.snippetsPreventQuickSuggestions"])
+		}
+		if typstMap["editor.tabSize"] != float64(2) {
+			t.Fatalf("expected editor.tabSize=2, got %v", typstMap["editor.tabSize"])
+		}
 	})
 
-	t.Run("preserves unrelated keys and is strictly idempotent on re-run", func(t *testing.T) {
+	t.Run("preserves user overrides and unrelated keys and is strictly idempotent on re-run", func(t *testing.T) {
 		dir := t.TempDir()
 		path := filepath.Join(dir, "settings.json")
-		initial := "{\n  \"editor.fontSize\": 14,\n  \"[typst]\": {\n    \"editor.tabSize\": 2\n  }\n}\n"
+		initial := "{\n  \"editor.fontSize\": 14,\n  \"[typst]\": {\n    \"editor.tabSize\": 4,\n    \"editor.wordWrap\": \"off\"\n  }\n}\n"
 		if err := os.WriteFile(path, []byte(initial), 0644); err != nil {
 			t.Fatalf("write initial failed: %v", err)
 		}
@@ -98,8 +110,17 @@ func TestMergeTypstSettings_IdempotentAndSafe(t *testing.T) {
 			t.Fatalf("lost unrelated top-level key: %v", parsed)
 		}
 		typstMap := parsed["[typst]"].(map[string]any)
-		if typstMap["editor.tabSize"] != float64(2) {
-			t.Fatalf("lost unrelated [typst] key: %v", typstMap)
+		if typstMap["editor.tabSize"] != float64(4) {
+			t.Fatalf("overwrote user [typst] tabSize override: %v", typstMap)
+		}
+		if typstMap["editor.wordWrap"] != "off" {
+			t.Fatalf("overwrote user [typst] wordWrap override: %v", typstMap)
+		}
+		if typstMap["editor.wrappingIndent"] != "same" {
+			t.Fatalf("expected missing editor.wrappingIndent=same, got %v", typstMap["editor.wrappingIndent"])
+		}
+		if val, ok := typstMap["editor.suggest.snippetsPreventQuickSuggestions"].(bool); !ok || val {
+			t.Fatalf("expected missing snippetsPreventQuickSuggestions=false, got %v", typstMap["editor.suggest.snippetsPreventQuickSuggestions"])
 		}
 		qsMap := typstMap["editor.quickSuggestions"].(map[string]any)
 		if val, ok := qsMap["strings"].(bool); !ok || !val {
@@ -295,6 +316,7 @@ func TestEmbeddedResourcesNoWorkspaceSnippet(t *testing.T) {
 
 	for _, reqFile := range []string{
 		"resources/template/.vscode/settings.json",
+		"resources/template/.vscode/extensions.json",
 		"resources/template/main.typ",
 	} {
 		f, err := embeddedTemplateFS.Open(reqFile)
